@@ -141,7 +141,7 @@ button{font:inherit;cursor:pointer;border:0}
 }
 
 
-/* ===== Checkout Vick Alves — layout de referência ===== */
+/* ===== Checkout — layout de referência ===== */
 :root{--checkout-green:#00963f;--checkout-deep:#064b3b;--checkout-bg:#e8eef1;--checkout-ink:#132234;--checkout-muted:#748195;--checkout-line:#e7ebef;}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--checkout-bg);color:var(--checkout-ink);font-family:Arial,Helvetica,sans-serif;font-size:12px;overflow-x:hidden}
@@ -149,9 +149,6 @@ body{margin:0;background:var(--checkout-bg);color:var(--checkout-ink);font-famil
 .header-nav{height:55px;width:100%;max-width:450px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative}
 .header-menu{width:28px;height:32px;padding:0;display:flex;align-items:center;justify-content:flex-start;background:transparent;color:#fff}
 .header-menu svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
-.brand-mark{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:64px;height:42px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-decoration:none;color:#fff;line-height:.78;text-shadow:0 1px 2px #0005}
-.brand-mark span{font-size:19px;font-weight:900;font-style:italic;letter-spacing:-1.4px;transform:rotate(-7deg)}
-.brand-mark em{font-family:Georgia,serif;color:#ff3d91;font-size:17px;font-weight:700;font-style:italic;transform:rotate(-10deg);margin-top:-1px}
 .support-link{border:0;background:transparent;color:#ffe66c;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700;min-width:44px;padding:0}
 .support-link .support-icon{font-size:15px;color:#9bb7b0;line-height:16px}
 .status-area{padding:15px 7px 0}
@@ -170,7 +167,7 @@ body{margin:0;background:var(--checkout-bg);color:var(--checkout-ink);font-famil
 .menu-panel.open{display:block}.menu-panel a{color:#fff;text-decoration:none;font-size:12px}
 body.scrolled .checkout-header{position:fixed;top:0;left:0;right:0;width:100%;height:56px;padding:0;border-radius:0;background:#1d1d1d;box-shadow:0 2px 8px #0002}
 body.scrolled .header-nav{height:56px;padding:0 14px}
-body.scrolled .brand-mark{top:6px}
+
 body.scrolled .status-area{display:none}
 body.scrolled .menu-panel{position:fixed;top:48px;left:max(calc((100vw - 450px)/2 + 10px),10px)}
 body.scrolled .header-spacer{height:151px}
@@ -256,7 +253,7 @@ body.scrolled .header-spacer{height:151px}
 <header class="checkout-header" id="checkoutHeader">
   <div class="header-nav">
     <button class="header-menu" id="menuButton" type="button" aria-label="Abrir menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h12M3 18h7"/></svg></button>
-    <a class="brand-mark" href="index.html" aria-label="Vick Alves"><span>Vick</span><em>Alves</em></a>
+    <span class="brand-space" aria-hidden="true"></span>
     <button class="support-link" id="supportButton" type="button"><span class="support-icon">▦</span><span>Suporte</span></button>
   </div>
   <div class="status-area">
@@ -419,8 +416,8 @@ function loadOrder(){
   $('total').textContent=money(total+BANK_FEE_REAIS);
   $('bankFeeValue').textContent=money(BANK_FEE_REAIS);
   $('bankFeeNotice').textContent=money(BANK_FEE_REAIS);
-  $('orderId').textContent=safeText(orderData.reference||'Pedido Vick Alves');
-  $('headerReference').textContent=safeText(orderData.reference||'Pedido Vick Alves');
+  $('orderId').textContent=safeText(orderData.reference||'Pedido da campanha');
+  $('headerReference').textContent=safeText(orderData.reference||'Pedido da campanha');
   return true;
 }
 function toggleQr(){const panel=$('qrPanel');const opened=panel.classList.toggle('open');$('qrToggle').textContent=opened?'▦ Ocultar QR Code':'▦ Mostrar QR Code';}
