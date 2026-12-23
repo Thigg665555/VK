@@ -1,7 +1,7 @@
 'use strict';
 
 // netlify/functions/tribopay.js
-// Integração PIX TriboPay — Campanha Casa Mobiliada
+// Integração PIX TriboPay — Campanha Scania
 
 const API_BASE = 'https://api.tribopay.com.br/api/public/v1';
 
@@ -9,11 +9,18 @@ const MIN_QUANTITY = 30;
 const MAX_QUANTITY = 7000;
 const BANK_FEE_CENTS = 34;
 
-// Valores em centavos, conforme as promoções da campanha.
+// Mesma regra progressiva exibida no index. Valores em centavos.
 function campaignBaseAmountCents(quantity) {
-  if (quantity === 41) return 1099;
-  if (quantity === 90) return 2399;
-  return quantity * 28;
+  const q = Math.max(0, Math.floor(Number(quantity) || 0));
+  let discountRate = 0;
+
+  if (q <= 30) discountRate = 0;
+  else if (q <= 50) discountRate = 0.03 * ((q - 30) / 20);
+  else if (q <= 100) discountRate = 0.03 + 0.07 * ((q - 50) / 50);
+  else discountRate = 0.10;
+
+  const baseCents = q * 17;
+  return Math.round(baseCents * (1 - discountRate) + 0.000001);
 }
 
 const REQUEST_TIMEOUT_MS = 25000;
@@ -107,10 +114,10 @@ function isValidCpf(value) {
 }
 
 function calculateAmountCents(quantity, phoneUpsell, carUpsell) {
-  return campaignBaseAmountCents(quantity)
-    + (phoneUpsell ? 1700 : 0)
-    + (carUpsell ? 2200 : 0)
-    + BANK_FEE_CENTS;
+  return campaignBaseAmountCents(quantity) +
+    (phoneUpsell ? 1700 : 0) +
+    (carUpsell ? 2200 : 0) +
+    BANK_FEE_CENTS;
 }
 
 function formatBrazilianAmount(cents) {
@@ -365,9 +372,9 @@ async function createPix(event, config) {
   }
 
   const finalQuantity =
-    quantity
-    + (phoneUpsell ? 100 : 0)
-    + (carUpsell ? 200 : 0);
+    quantity +
+    (phoneUpsell ? 100 : 0) +
+    (carUpsell ? 200 : 0);
 
   if (
     !Number.isInteger(quantity) ||
@@ -422,7 +429,7 @@ async function createPix(event, config) {
 
   const description =
     cleanText(body.description, 120) ||
-    'CASA MOBILIADA + CARRO 0KM OU 180 MIL + O CARRO';
+    'SCANIA + BITREM GRANELEIRO OU 900 MIL';
 
   const trackingInput =
     body.tracking && typeof body.tracking === 'object'
