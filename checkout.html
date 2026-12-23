@@ -260,7 +260,7 @@ body.scrolled .header-spacer{height:151px}
     <div class="status-line">
       <div class="status-icon" aria-hidden="true">!</div>
       <div class="status-copy"><strong>Aguardando pagamento!<br>Finalize</strong><span id="statusSubcopy">Finalize o pagamento do seu PIX.</span></div>
-      <div class="chance-badge"><strong id="chanceQuantity">41</strong><span>Chances</span></div>
+      <div class="chance-badge"><strong id="chanceQuantity">30</strong><span>Chances</span></div>
     </div>
     <div class="header-meta"><span id="headerCreatedAt">17/12/2026 às 16h10</span><span id="headerReference">Aguardando identificação do pedido</span></div>
   </div>
@@ -310,11 +310,11 @@ body.scrolled .header-spacer{height:151px}
       <div class="detail-section-label">Dados da compra</div>
       <div class="order-row">Data/horário:<strong id="createdAt">—</strong></div>
       <div class="order-row">Situação:<strong id="paymentStatus">Aguardando pagamento</strong></div>
-      <div class="order-row">Quantidade:<strong id="quantity">41</strong></div>
-      <div class="order-row">Valor dos títulos:<strong id="titlesValue">R$ 10,99</strong></div>
+      <div class="order-row">Quantidade:<strong id="quantity">30</strong></div>
+      <div class="order-row">Valor dos títulos:<strong id="titlesValue">R$ 5,10</strong></div>
       <div class="order-row" id="extrasRow" style="display:none">Adicionais:<strong id="extrasValue">R$ 0,00</strong></div>
       <div class="order-row">Taxa do banco:<strong id="bankFeeValue">R$ 0,34</strong></div>
-      <div class="order-row">Valor total:<strong id="total">R$ 11,33</strong></div>
+      <div class="order-row">Valor total:<strong id="total">R$ 5,44</strong></div>
       <div class="detail-section-label">Meus títulos</div>
       <div class="ticket-release">Os títulos são liberados após o pagamento</div>
     </div>
@@ -369,11 +369,17 @@ function maskEmail(value){if(!value||!value.includes('@'))return value||'Não in
 function maskDocument(value){const d=String(value||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.***.***-'+d.slice(-2):'Não informado';}
 function maskPhone(value){const digits=String(value||'').replace(/\D/g,'');if(digits.length<10)return value||'Não informado';return '('+digits.slice(0,2)+') *****-'+digits.slice(-4);}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+function campaignDiscountRate(qty){
+  const q=Math.max(0,Math.floor(Number(qty)||0));
+  if(q<=30)return 0;
+  if(q<=50)return 0.03*((q-30)/20);
+  if(q<=100)return 0.03+0.07*((q-50)/50);
+  return 0.10;
+}
 function campaignBaseAmount(qty){
   const q=Math.max(0,Math.floor(Number(qty)||0));
-  if(q===41)return 10.99;
-  if(q===90)return 23.99;
-  return Math.round(q*28)/100;
+  const base=q*0.17;
+  return Math.round((base*(1-campaignDiscountRate(q))+0.00000001)*100)/100;
 }
 function loadOrder(){
   try{orderData=JSON.parse(sessionStorage.getItem('ruralCheckoutDraft')||'null');}catch(_){orderData=null;}
@@ -387,10 +393,9 @@ function loadOrder(){
   const baseQty=Number(orderData.quantity);
   const phoneUpsell=!!orderData.phoneUpsell, carUpsell=!!orderData.carUpsell;
   const finalQty=baseQty+(phoneUpsell?100:0)+(carUpsell?200:0);
-  const calculatedBase=campaignBaseAmount(baseQty);
-  const baseTotal=Number.isFinite(Number(orderData.baseTotal))?Number(orderData.baseTotal):calculatedBase;
-  const calculatedTotal=baseTotal+(phoneUpsell?17:0)+(carUpsell?22:0);
-  const total=Number.isFinite(Number(orderData.total))?Number(orderData.total):calculatedTotal;
+  // Recalcula pelo mesmo preço progressivo do index; não reutiliza totais antigos da sessão.
+  const baseTotal=campaignBaseAmount(baseQty);
+  const total=Number((baseTotal+(phoneUpsell?17:0)+(carUpsell?22:0)).toFixed(2));
   if(!Number.isSafeInteger(baseQty)||baseQty<30||baseQty>7000||finalQty>7000||!Number.isFinite(total)||total<=0){
     showToast('Quantidade inválida. A seleção deve ter entre 30 e 7.000 títulos.');
     $('paymentStatus').textContent='Quantidade inválida';
