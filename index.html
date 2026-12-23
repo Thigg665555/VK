@@ -778,7 +778,7 @@ a,
     <div class="prize-result">
       <span class="prize-position">1º</span>
       <strong class="prize-code">0001774</strong>
-      <span class="prize-winner"><strong>Jonas Rodrigues</strong><small>23/12/2026, 10:34:04</small></span>
+      <span class="prize-winner"><strong>Jonas Rodrigues</strong><small>23/12/2026, 05:34:04</small></span>
     </div>
     <div class="prize-foot">Contagem individual iniciada no primeiro acesso deste navegador.</div>
   </section>
@@ -1079,7 +1079,7 @@ function continueCheckout(event){
   const order={name:name.value.trim(),document:cpf.value.replace(/\D/g,''),email:email.value.trim(),phone:phone.value.replace(/\D/g,''),birthDate:'',termsAccepted:terms.checked,quantity:quantity,baseTotal:baseTotal,total:total,phoneUpsell:selectedUpsells.phone,carUpsell:selectedUpsells.car,createdAt:new Date().toISOString(),reference:'RURAL-'+Date.now()+'-'+Math.random().toString(36).slice(2,7).toUpperCase(),tracking:captureTrackingParams()};
   try{
     sessionStorage.setItem('ruralCheckoutDraft',JSON.stringify(order));
-    const nextUrl=new URL('checkout.html',window.location.href);
+    const nextUrl=new URL('checkout-scania-bitrem-900mil.html',window.location.href);
     new URLSearchParams(window.location.search).forEach((value,key)=>{if(!nextUrl.searchParams.has(key))nextUrl.searchParams.set(key,value);});
     window.location.href=nextUrl.toString();
   }catch(error){feedback.textContent='Não foi possível abrir o checkout neste navegador. Tente novamente.';feedback.classList.add('show');}
